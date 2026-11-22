@@ -14,7 +14,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 
 ### Fixed
 - M-console-ops-02: a listener registered on an interface the event implements now fires (class, then parents, then interfaces); `#[AsEventListener]` gains an optional `method` for class-level handlers (else `__invoke`, else the only public method), and an attribute that resolves to no single handler or event type throws `InvalidListenerException` at registration instead of being skipped.
-- M-console-ops-14: `EventDispatcher::dispatch()` narrows each listener natively and throws `InvalidListenerException` for a value that is not callable, which removes its `invalid-callable` Mago suppression; the three left (`invalid-iterator`, `mixed-assignment`, `incompatible-return-type`) are inherent to the PSR-14 1.0.0 `iterable[callable]` docblock, re-measured against Mago 1.59.
+- M-console-ops-14: `EventDispatcher::dispatch()` narrows each listener natively and throws `InvalidListenerException` for a value that is not callable, which removes its `invalid-callable` Mago suppression; `ListenerProvider::getListenersForEvent()` returns a native `array`, which removes `incompatible-return-type`. The one left (`invalid-iterator`, `mixed-assignment` in the dispatcher) is inherent to the PSR-14 1.0.0 `iterable[callable]` docblock, re-measured against Mago 1.59.
 - M-console-ops-03: `AbstractStoppableEvent::isPropagationStopped()` carries `#[\Override]`; a reflection test now holds every overriding method in the component to it.
 
 ### Changed
