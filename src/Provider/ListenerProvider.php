@@ -7,6 +7,7 @@ namespace Waffle\Commons\EventDispatcher\Provider;
 use IgorPhp\IgorBundle\Attribute\WorkerSafe;
 use Psr\EventDispatcher\ListenerProviderInterface;
 use Waffle\Commons\EventDispatcher\Attribute\AsEventListener;
+use Waffle\Commons\EventDispatcher\Exception\InvalidListenerException;
 
 /**
  * Listener registration is a BOOT-TIME-ONLY operation: the provider is wired once
@@ -40,53 +41,22 @@ final class ListenerProvider implements ListenerProviderInterface
 
     /**
      * Registers a listener from an object that may have #[AsEventListener] attributes.
+     *
+     * @throws InvalidListenerException When an attribute resolves to no single handler or event type.
      */
     public function register(object $listener): void
     {
         $reflection = new \ReflectionObject($listener);
 
-        // Check class-level attributes
-        $classAttributes = $reflection->getAttributes(AsEventListener::class);
-        foreach ($classAttributes as $attribute) {
+        foreach ($reflection->getAttributes(AsEventListener::class) as $attribute) {
             $instance = $attribute->newInstance();
-
-            $eventClass = $instance->event;
-
-            if ($eventClass === null) {
-                continue;
-            }
-
-            // Use the first public method as the handler
-            foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-                if ($method->getName() === '__construct') {
-                    continue;
-                }
-                /** @var callable $classCallable */
-                $classCallable = [$listener, $method->getName()];
-                $this->addListener($eventClass, $classCallable, $instance->priority);
-                break;
-            }
+            $method = $this->resolveClassHandler($reflection, $instance);
+            $this->bind($listener, $method, $instance);
         }
 
-        // Check method-level attributes
         foreach ($reflection->getMethods() as $method) {
-            $attributes = $method->getAttributes(AsEventListener::class);
-
-            foreach ($attributes as $attribute) {
-                $instance = $attribute->newInstance();
-
-                $eventClass = $instance->event;
-
-                if ($eventClass === null) {
-                    $eventClass = $this->resolveEventFromTypeHint($method);
-                }
-
-                if ($eventClass !== null) {
-                    // Create a callable from the object and method name
-                    /** @var callable $callable */
-                    $callable = [$listener, $method->getName()];
-                    $this->addListener($eventClass, $callable, $instance->priority);
-                }
+            foreach ($method->getAttributes(AsEventListener::class) as $attribute) {
+                $this->bind($listener, $method, $attribute->newInstance());
             }
         }
     }
@@ -110,6 +80,10 @@ final class ListenerProvider implements ListenerProviderInterface
             $parent = get_parent_class($parent);
         }
 
+        foreach (class_implements($event) as $interface) {
+            $classes[] = $interface;
+        }
+
         $listeners = [];
         foreach ($classes as $eventClass) {
             foreach ($this->listeners[$eventClass] ?? [] as $listenerPair) {
@@ -121,20 +95,85 @@ final class ListenerProvider implements ListenerProviderInterface
     }
 
     /**
-     * Resolves the event class from the method's first type-hinted parameter.
+     * Adds the handler `$method` of `$listener` under the attribute's event, or
+     * under the event its first parameter type names.
+     *
+     * @throws InvalidListenerException
      */
-    private function resolveEventFromTypeHint(\ReflectionMethod $method): ?string
+    private function bind(object $listener, \ReflectionMethod $method, AsEventListener $attribute): void
     {
-        $params = $method->getParameters();
+        $eventClass = $attribute->event ?? $this->resolveEventFromTypeHint($listener, $method);
 
-        if ($params === []) {
-            return null;
+        /** @var callable $callable */
+        $callable = [$listener, $method->getName()];
+        $this->addListener($eventClass, $callable, $attribute->priority);
+    }
+
+    /**
+     * Picks the handler of a class-level attribute: the named method, else
+     * `__invoke`, else the only public instance method.
+     *
+     * @throws InvalidListenerException
+     */
+    private function resolveClassHandler(\ReflectionObject $reflection, AsEventListener $attribute): \ReflectionMethod
+    {
+        $name = $attribute->method ?? ($reflection->hasMethod('__invoke') ? '__invoke' : null);
+
+        if ($name !== null) {
+            if (!$reflection->hasMethod($name)) {
+                throw new InvalidListenerException(sprintf(
+                    'Listener %s names the handler method "%s", which it does not declare.',
+                    $reflection->getName(),
+                    $name,
+                ));
+            }
+
+            $method = $reflection->getMethod($name);
+            if (!$method->isPublic() || $method->isStatic()) {
+                throw new InvalidListenerException(sprintf(
+                    'Listener %s handler "%s" must be a public instance method.',
+                    $reflection->getName(),
+                    $name,
+                ));
+            }
+
+            return $method;
         }
 
-        $type = ($params[0] ?? null)?->getType();
+        $candidates = array_values(array_filter(
+            $reflection->getMethods(\ReflectionMethod::IS_PUBLIC),
+            static fn(\ReflectionMethod $method): bool => !$method->isStatic()
+            && !str_starts_with($method->getName(), '__'),
+        ));
+
+        if (count($candidates) !== 1) {
+            throw new InvalidListenerException(sprintf(
+                'Listener %s has a class-level #[AsEventListener] without "method" and no __invoke: '
+                . 'it must declare exactly one public method, %d found.',
+                $reflection->getName(),
+                count($candidates),
+            ));
+        }
+
+        return $candidates[0];
+    }
+
+    /**
+     * Resolves the event class or interface from the method's first parameter type.
+     *
+     * @throws InvalidListenerException When that type is missing, builtin, a union or an intersection.
+     */
+    private function resolveEventFromTypeHint(object $listener, \ReflectionMethod $method): string
+    {
+        $type = ($method->getParameters()[0] ?? null)?->getType();
 
         if (!$type instanceof \ReflectionNamedType || $type->isBuiltin()) {
-            return null;
+            throw new InvalidListenerException(sprintf(
+                'Listener %s::%s() has no event in #[AsEventListener] and its first parameter does not name '
+                . 'one event class or interface.',
+                $listener::class,
+                $method->getName(),
+            ));
         }
 
         return $type->getName();

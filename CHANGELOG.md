@@ -12,6 +12,9 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - S-B1-07 (LOW, queue).
 - S-B1-08 (LOW, queue).
 
+### Fixed
+- M-console-ops-02: a listener registered on an interface the event implements now fires (class, then parents, then interfaces); `#[AsEventListener]` gains an optional `method` for class-level handlers (else `__invoke`, else the only public method), and an attribute that resolves to no single handler or event type throws `InvalidListenerException` at registration instead of being skipped.
+
 ### Changed
 - CI: TruffleHog v3.100.0 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
 - Development dependencies: PHPUnit 12.5.45, psalm 6.20.13 and igor-php `^0.11.0`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.

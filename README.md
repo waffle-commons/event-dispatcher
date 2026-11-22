@@ -56,9 +56,12 @@ final readonly class AsEventListener
     public function __construct(
         public ?string $event = null,
         public int $priority = 0,
+        public ?string $method = null,
     ) {}
 }
 ```
+
+A listener matches an event registered under its class, any parent class, or any interface it implements, in that order (PSR-14 type compatibility). An attribute that resolves to no single handler or event type makes `register()` throw `Waffle\Commons\EventDispatcher\Exception\InvalidListenerException` instead of storing a listener that would never fire.
 
 ### Method-level — event class resolved from the parameter type-hint
 
@@ -75,10 +78,10 @@ final class AuditListener
 $provider->register(new AuditListener());
 ```
 
-### Class-level — first public non-constructor method is the handler
+### Class-level — the named method, else `__invoke`, else the only public method
 
 ```php
-#[AsEventListener(event: UserRegistered::class, priority: 50)]
+#[AsEventListener(event: UserRegistered::class, priority: 50, method: 'send')]
 final class WelcomeMailer
 {
     public function send(UserRegistered $event): void { /* … */ }
@@ -111,7 +114,7 @@ The dispatcher honours `isPropagationStopped()` and breaks out of the listener l
 - `final readonly class EventDispatcher` — the dispatcher itself is immutable.
 - Constructor property promotion with explicit visibility on listeners.
 - Typed properties + parameters throughout.
-- Inheritance walks via native `get_parent_class()` (not reflection caches), so listener resolution against parent event types is `O(depth)` without warm-up cost.
+- Inheritance walks via native `get_parent_class()` and `class_implements()` (not reflection caches), so listener resolution against parent event types and interfaces is `O(depth)` without warm-up cost.
 
 ## 🧭 Architectural boundary (`mago guard`)
 
