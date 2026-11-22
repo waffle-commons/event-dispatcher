@@ -11,6 +11,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - S-B1-02 (MEDIUM, queue).
 - S-B1-07 (LOW, queue).
 - S-B1-08 (LOW, queue).
+- S-A03-04 (LOW, event-dispatcher).
 
 ### Fixed
 - M-console-ops-02: a listener registered on an interface the event implements now fires (class, then parents, then interfaces); `#[AsEventListener]` gains an optional `method` for class-level handlers (else `__invoke`, else the only public method), and an attribute that resolves to no single handler or event type throws `InvalidListenerException` at registration instead of being skipped.
