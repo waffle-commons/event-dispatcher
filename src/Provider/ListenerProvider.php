@@ -67,9 +67,11 @@ final class ListenerProvider implements ListenerProviderInterface
      * @return list<callable>
      */
     #[\Override]
-    // POLICY-05 / inherent: covariance against PSR-14's mago-mangled parent return
-    // type `iterable<mixed,mixed>[(callable…)]` cannot be satisfied by any clean
-    // `list<callable>`/`iterable<callable>`; documented, irreducible scoped ignore.
+    // POLICY-05 / inherent: psr/event-dispatcher 1.0.0 declares `@return iterable[callable]`,
+    // which Mago reads as `iterable<mixed,mixed>[(callable…)]`. Measured against Mago 1.59:
+    // `list<callable>`, `iterable<callable>`, `iterable<int, callable>`, `array<int, callable>`
+    // and a native `\Generator<int, callable>` are all incompatible with it, and no docblock
+    // inherits the parent's type, so this one scoped ignore stays.
     // @mago-ignore analysis:incompatible-return-type
     public function getListenersForEvent(object $event): iterable
     {
