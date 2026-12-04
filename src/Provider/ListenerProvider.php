@@ -64,8 +64,14 @@ final class ListenerProvider implements ListenerProviderInterface
     /**
      * Gets all listeners for the given event: the event's class first, then its parents, then
      * its interfaces. A native `array` return narrows PSR-14's `iterable` (the class is final).
+     *
+     * @return list<callable>
      */
     #[\Override]
+    // POLICY-05 / inherent, as in EventDispatcher::dispatch(): psr/event-dispatcher 1.0.0 declares
+    // `@return iterable[callable]`, which Mago 1.61 reads as an indexed-access type that no return type
+    // satisfies, `list<callable>` included, so this scoped ignore stays.
+    // @mago-ignore analysis:incompatible-return-type
     public function getListenersForEvent(object $event): array
     {
         $classes = [$event::class];
