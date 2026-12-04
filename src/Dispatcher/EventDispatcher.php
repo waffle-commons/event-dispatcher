@@ -25,7 +25,7 @@ final readonly class EventDispatcher implements EventDispatcherInterface
     {
         // POLICY-05 / inherent: psr/event-dispatcher 1.0.0 declares `@return iterable[callable]`,
         // which Mago reads as `iterable<mixed,mixed>[(callable…)]` and reports as not iterable.
-        // Measured against Mago 1.59: a typed `@var`, an `is_iterable()` guard, a `Traversable`
+        // Measured against Mago 1.59, then 1.61: a typed `@var`, an `is_iterable()` guard, a `Traversable`
         // ternary and an `(array)` cast are all rejected, so this scoped ignore stays. Each
         // element is then narrowed natively below, which removed the `invalid-callable` ignore.
         // @mago-ignore analysis:invalid-iterator,mixed-assignment

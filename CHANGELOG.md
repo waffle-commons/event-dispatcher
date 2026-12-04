@@ -15,11 +15,11 @@ Released in lockstep with the Waffle Commons umbrella tag.
 
 ### Fixed
 - M-console-ops-02: a listener registered on an interface the event implements now fires (class, then parents, then interfaces); `#[AsEventListener]` gains an optional `method` for class-level handlers (else `__invoke`, else the only public method), and an attribute that resolves to no single handler or event type throws `InvalidListenerException` at registration instead of being skipped.
-- M-console-ops-14: `EventDispatcher::dispatch()` narrows each listener natively and throws `InvalidListenerException` for a value that is not callable, which removes its `invalid-callable` Mago suppression; `ListenerProvider::getListenersForEvent()` returns a native `array`, documented as `list<callable>`. Two suppressions are left, both inherent to the PSR-14 1.0.0 `iterable[callable]` docblock: `invalid-iterator` and `mixed-assignment` in the dispatcher, re-measured against Mago 1.59; and `incompatible-return-type` on the provider, which the native `array` removed under Mago 1.59 and Mago 1.61 brings back, since no return type is covariant with that docblock.
+- M-console-ops-14: `EventDispatcher::dispatch()` narrows each listener natively and throws `InvalidListenerException` for a value that is not callable, which removes its `invalid-callable` Mago suppression; `ListenerProvider::getListenersForEvent()` returns a native `array`, documented as `list<callable>`. Two suppressions are left, both inherent to the PSR-14 1.0.0 `iterable[callable]` docblock: `invalid-iterator` and `mixed-assignment` in the dispatcher, re-measured against Mago 1.59 and 1.61 (a typed `@var`, an `is_iterable()` guard, a `Traversable` ternary and an `(array)` cast are all rejected); and `incompatible-return-type` on the provider, which the native `array` removed under Mago 1.59 and Mago 1.61 brings back, since no return type is covariant with that docblock.
 - M-console-ops-03: `AbstractStoppableEvent::isPropagationStopped()` carries `#[\Override]`; a reflection test now holds every overriding method in the component to it.
 
 ### Changed
-- CI: TruffleHog v3.100.0 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
+- CI: TruffleHog v3.100.1 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
 - Development dependencies: PHPUnit 12.5.45, psalm 6.20.13, igor-php `^0.11.0` and mago `^1.61`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.
 - `igor.json`: `Psr\` is back among the safe namespaces, which igor's own defaults include.
 
