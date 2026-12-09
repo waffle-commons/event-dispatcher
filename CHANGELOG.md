@@ -20,6 +20,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - M-console-ops-03: `AbstractStoppableEvent::isPropagationStopped()` carries `#[\Override]`; a reflection test now holds every overriding method in the component to it.
 
 ### Changed
+- `InvalidListenerException` implements contracts' root `WaffleExceptionInterface` (§10.5, B12).
 - CI: TruffleHog v3.100.1 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
 - Development dependencies: PHPUnit 12.5.45, psalm 6.21.4, igor-php `^0.11.0` and mago `^1.61`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.
 - `igor.json`: `Psr\` is back among the safe namespaces, which igor's own defaults include.

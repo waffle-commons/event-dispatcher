@@ -6,6 +6,7 @@ namespace WaffleTests\Commons\EventDispatcher\Dispatcher;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\EventDispatcher\ListenerProviderInterface;
+use Waffle\Commons\Contracts\Exception\WaffleExceptionInterface;
 use Waffle\Commons\EventDispatcher\Dispatcher\EventDispatcher;
 use Waffle\Commons\EventDispatcher\Exception\InvalidListenerException;
 use WaffleTests\Commons\EventDispatcher\AbstractTestCase;
@@ -23,9 +24,15 @@ final class EventDispatcherProviderNarrowingTest extends AbstractTestCase
         $provider = static::createStub(ListenerProviderInterface::class);
         $provider->method('getListenersForEvent')->willReturn(['not a listener']);
 
-        $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionMessage('returned a string listener for stdClass, which is not callable');
-
-        new EventDispatcher($provider)->dispatch(new \stdClass());
+        try {
+            new EventDispatcher($provider)->dispatch(new \stdClass());
+            static::fail('The non-callable listener was not rejected.');
+        } catch (InvalidListenerException $rejected) {
+            static::assertStringContainsString(
+                'returned a string listener for stdClass, which is not callable',
+                $rejected->getMessage(),
+            );
+            static::assertInstanceOf(WaffleExceptionInterface::class, $rejected);
+        }
     }
 }
