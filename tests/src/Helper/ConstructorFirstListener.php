@@ -8,10 +8,7 @@ use Waffle\Commons\EventDispatcher\Attribute\AsEventListener;
 
 /**
  * Class-level AsEventListener attribute whose first public method is the
- * constructor.
- *
- * Reflection iterates public methods and must `continue` past `__construct`
- * (line 55 of ListenerProvider) before binding to the next public method.
+ * constructor, which is never a handler candidate.
  */
 #[AsEventListener(event: TestStoppableEvent::class, priority: 3)]
 final class ConstructorFirstListener

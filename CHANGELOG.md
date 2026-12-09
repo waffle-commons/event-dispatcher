@@ -5,6 +5,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Released in lockstep with the Waffle Commons umbrella tag.
 
+## [Unreleased]
+
+### Security
+- S-B1-02 (MEDIUM, queue).
+- S-B1-07 (LOW, queue).
+- S-B1-08 (LOW, queue).
+- S-A03-04 (LOW, event-dispatcher).
+
+### Fixed
+- `EventDispatcher` checks `isPropagationStopped()` before each listener, as PSR-14 requires: an event stopped before it is dispatched no longer reaches the first listener.
+- M-console-ops-02: a listener registered on an interface the event implements now fires (class, then parents, then interfaces); `#[AsEventListener]` gains an optional `method` for class-level handlers (else `__invoke`, else the only public method), and an attribute that resolves to no single handler or event type throws `InvalidListenerException` at registration instead of being skipped.
+- M-console-ops-14: `EventDispatcher::dispatch()` narrows each listener natively and throws `InvalidListenerException` for a value that is not callable, which removes its `invalid-callable` Mago suppression; `ListenerProvider::getListenersForEvent()` returns a native `array`, documented as `list<callable>`. Two suppressions are left, both inherent to the PSR-14 1.0.0 `iterable[callable]` docblock: `invalid-iterator` and `mixed-assignment` in the dispatcher, re-measured against Mago 1.59 and 1.61 (a typed `@var`, an `is_iterable()` guard, a `Traversable` ternary and an `(array)` cast are all rejected); and `incompatible-return-type` on the provider, which the native `array` removed under Mago 1.59 and Mago 1.61 brings back, since no return type is covariant with that docblock.
+- M-console-ops-03: `AbstractStoppableEvent::isPropagationStopped()` carries `#[\Override]`; a reflection test now holds every overriding method in the component to it.
+
+### Changed
+- `InvalidListenerException` implements contracts' root `WaffleExceptionInterface` (§10.5, B12).
+- CI: TruffleHog v3.100.1 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
+- Development dependencies: PHPUnit 12.5.45, psalm 6.21.4, igor-php `^0.11.0` and mago `^1.61`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.
+- `igor.json`: `Psr\` is back among the safe namespaces, which igor's own defaults include.
+
 ## [0.1.0-beta7] — 2026-11
 
 ### Changed
