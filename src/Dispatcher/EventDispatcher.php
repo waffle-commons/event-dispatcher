@@ -30,6 +30,12 @@ final readonly class EventDispatcher implements EventDispatcherInterface
         // element is then narrowed natively below, which removed the `invalid-callable` ignore.
         // @mago-ignore analysis:invalid-iterator,mixed-assignment
         foreach ($this->listenerProvider->getListenersForEvent($event) as $listener) {
+            // PSR-14: the check comes BEFORE each listener, so an event stopped before it is dispatched
+            // reaches no listener at all.
+            if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
+                break;
+            }
+
             if (!is_callable($listener)) {
                 throw new InvalidListenerException(sprintf(
                     'The listener provider %s returned a %s listener for %s, which is not callable.',
@@ -40,10 +46,6 @@ final readonly class EventDispatcher implements EventDispatcherInterface
             }
 
             $listener($event);
-
-            if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
-                break;
-            }
         }
 
         return $event;
