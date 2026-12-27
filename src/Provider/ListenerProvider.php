@@ -27,7 +27,9 @@ final class ListenerProvider implements ListenerProviderInterface
      *
      * @param string $eventClass The fully qualified class name of the event.
      * @param callable $listener The callable to invoke when the event is dispatched.
-     * @param int $priority Higher priority listeners are executed first.
+     * @param int $priority Higher runs first, among the listeners registered under the same `$eventClass`. The
+     *        listeners of the event's own class run before those of its parents, then of its interfaces, whatever
+     *        their priority ({@see self::getListenersForEvent()}).
      */
     public function addListener(string $eventClass, callable $listener, int $priority = 0): void
     {

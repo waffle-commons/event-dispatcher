@@ -39,7 +39,7 @@ use Waffle\Commons\EventDispatcher\Provider\ListenerProvider;
 $provider = new ListenerProvider();
 $provider->addListener(UserRegistered::class, function (UserRegistered $event): void {
     // …
-}, priority: 100); // higher priority = earlier
+}, priority: 100); // higher = earlier, among the listeners of UserRegistered
 
 $dispatcher = new EventDispatcher($provider);
 $event = $dispatcher->dispatch(new UserRegistered($userId));
@@ -61,7 +61,7 @@ final readonly class AsEventListener
 }
 ```
 
-A listener matches an event registered under its class, any parent class, or any interface it implements, in that order (PSR-14 type compatibility). An attribute that resolves to no single handler or event type makes `register()` throw `Waffle\Commons\EventDispatcher\Exception\InvalidListenerException` instead of storing a listener that would never fire.
+A listener matches an event registered under its class, any parent class, or any interface it implements, in that order (PSR-14 type compatibility). `priority` orders the listeners of one of these types only: a listener on the event's class runs before every listener on its interfaces, whatever their priorities. An attribute that resolves to no single handler or event type makes `register()` throw `Waffle\Commons\EventDispatcher\Exception\InvalidListenerException` instead of storing a listener that would never fire.
 
 ### Method-level — event class resolved from the parameter type-hint
 
