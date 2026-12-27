@@ -12,6 +12,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - S-B1-07 (LOW, queue).
 - S-B1-08 (LOW, queue).
 - S-A03-04 (LOW, event-dispatcher).
+- Second audit, S-A03-01 (MEDIUM, skeleton).
 
 ### Fixed
 - `EventDispatcher` checks `isPropagationStopped()` before each listener, as PSR-14 requires: an event stopped before it is dispatched no longer reaches the first listener.
@@ -23,6 +24,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - `InvalidListenerException` implements contracts' root `WaffleExceptionInterface` (§10.5, B12).
 - CI: TruffleHog v3.100.1 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
 - Development dependencies: PHPUnit 12.5.45, psalm 6.21.4, igor-php `^0.11.0` and mago `^1.61`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.
+- `composer igor` runs `scripts/igor-pinned.sh`: igor-php 0.11.0, the release pinned there, kept in `vendor/` after its first download.
 - `igor.json`: `Psr\` is back among the safe namespaces, which igor's own defaults include.
 - The README, `addListener()` and `#[AsEventListener]` say what `priority` orders: the listeners registered under one event type. Those of the event's class run first, then those of its parents, then of its interfaces, whatever their priorities (M-console-ops-03).
 
