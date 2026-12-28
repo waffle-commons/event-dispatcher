@@ -118,7 +118,7 @@ The dispatcher honours `isPropagationStopped()` and breaks out of the listener l
 
 ## 🧭 Architectural boundary (`mago guard`)
 
-An active dependency **perimeter** is enforced on every CI run by `vendor/bin/mago guard` (bundled into `composer mago`; zero baselines). The rules live in [`mago.toml`](./mago.toml) under `[guard.perimeter]` — a forbidden `use` statement fails the build, not a reviewer.
+An active dependency **perimeter** is enforced on every CI run by `composer guard` (bundled into `composer mago`; zero baselines). The rules live in [`mago.toml`](./mago.toml) under `[guard.perimeter]` — a forbidden `use` statement fails the build, not a reviewer.
 
 Production code under `Waffle\Commons\EventDispatcher` may depend **only** on:
 
