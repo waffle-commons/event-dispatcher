@@ -7,10 +7,8 @@ namespace WaffleTests\Commons\EventDispatcher\Helper;
 use Waffle\Commons\EventDispatcher\Attribute\AsEventListener;
 
 /**
- * Class-level AsEventListener attribute with `event = null`.
- *
- * Triggers the `continue` branch (line 49 of ListenerProvider) where a
- * class-level attribute without an event class is skipped silently.
+ * Class-level AsEventListener with `event = null` on a handler without a
+ * parameter: no event can be inferred, so registration is rejected.
  */
 #[AsEventListener]
 final readonly class NullEventClassListener

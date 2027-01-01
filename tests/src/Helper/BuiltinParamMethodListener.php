@@ -8,10 +8,7 @@ use Waffle\Commons\EventDispatcher\Attribute\AsEventListener;
 
 /**
  * Method-level AsEventListener with `event = null` on a method whose first
- * parameter is a builtin type.
- *
- * Exercises `resolveEventFromTypeHint` returning `null` because the type is
- * builtin / not a named class (line 127 of ListenerProvider).
+ * parameter is a builtin type: registration is rejected.
  */
 final readonly class BuiltinParamMethodListener
 {

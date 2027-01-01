@@ -8,10 +8,7 @@ use Waffle\Commons\EventDispatcher\Attribute\AsEventListener;
 
 /**
  * Method-level AsEventListener with `event = null` on a method that has no
- * parameters.
- *
- * Exercises `resolveEventFromTypeHint` returning `null` because the parameter
- * list is empty (line 121 of ListenerProvider).
+ * parameter: no event can be inferred, so registration is rejected.
  */
 final readonly class NoParamMethodListener
 {

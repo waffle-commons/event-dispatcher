@@ -118,6 +118,21 @@ final class EventDispatcherTest extends AbstractTestCase
         static::assertTrue($event->isPropagationStopped());
     }
 
+    public function testAnEventStoppedBeforeDispatchReachesNoListener(): void
+    {
+        // PSR-14: isPropagationStopped() is checked before each listener, the first one included.
+        $provider = new ListenerProvider();
+        $called = false;
+        $provider->addListener(TestStoppableEvent::class, static function () use (&$called): void {
+            $called = true;
+        });
+        $event = new TestStoppableEvent();
+        $event->stopPropagation();
+
+        static::assertSame($event, new EventDispatcher($provider)->dispatch($event));
+        static::assertFalse($called);
+    }
+
     public function testMultipleListenersForSameEvent(): void
     {
         $provider = new ListenerProvider();

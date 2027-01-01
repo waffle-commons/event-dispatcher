@@ -19,6 +19,7 @@ abstract class AbstractStoppableEvent implements StoppableEventInterface
     )]
     private bool $propagationStopped = false;
 
+    #[\Override]
     public function isPropagationStopped(): bool
     {
         return $this->propagationStopped;
